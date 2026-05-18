@@ -1,0 +1,397 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{max-width:480px;margin:0 auto;padding:1rem;font-family:var(--font-sans)}
+.tabs{display:flex;margin-bottom:1rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;width:fit-content}
+.tab{padding:8px 22px;font-size:14px;font-weight:500;cursor:pointer;background:transparent;border:none;color:var(--color-text-secondary)}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary);border-bottom:2px solid #534AB7}
+.tab:hover:not(.active){background:var(--color-background-secondary)}
+.card{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.04em;text-transform:uppercase;margin-bottom:1rem}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:0}
+.field label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:8px 10px;font-size:14px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#7F77DD;box-shadow:0 0 0 2px rgba(127,119,221,.15)}
+.field textarea{resize:vertical;min-height:56px}
+.fgap{margin-bottom:10px}
+.btn-primary{width:100%;padding:10px;background:#534AB7;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-primary:hover{opacity:.88}
+.list-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:#EAF3DE;color:#3B6D11}
+.badge-yellow{background:#FAEEDA;color:#854F0B}
+.badge-red{background:#FCEBEB;color:#A32D2D}
+.agend-item{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:8px}
+.agend-item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.agend-name{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.agend-meta{font-size:12px;color:var(--color-text-secondary);display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+.kpi{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px}
+.kpi-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.kpi-value{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.kpi-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.progress-bar{height:6px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px}
+.page{display:none}.page.active{display:block}
+.empty-state{text-align:center;padding:2rem 1rem;color:var(--color-text-secondary)}
+.empty-state i{font-size:36px;display:block;margin-bottom:.5rem;opacity:.4}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#534AB7;color:#fff;padding:10px 20px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;transition:transform .3s;z-index:100;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:1rem 0 .5rem}
+.search-wrap{position:relative;flex:1;min-width:160px}
+.search-wrap input{width:100%;padding:7px 10px 7px 32px;font-size:13px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);outline:none}
+.search-wrap input:focus{border-color:#7F77DD;box-shadow:0 0 0 2px rgba(127,119,221,.15)}
+.search-wrap .si{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--color-text-secondary);pointer-events:none}
+.search-wrap .clear-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:14px;color:var(--color-text-secondary);display:none;line-height:1;padding:0}
+.search-wrap .clear-btn.visible{display:block}
+.suggest-box{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);z-index:50;max-height:180px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.suggest-item{padding:9px 12px;font-size:13px;cursor:pointer;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+.suggest-item:last-child{border-bottom:none}
+.suggest-item:hover{background:var(--color-background-secondary)}
+.suggest-item .s-name{font-weight:500}
+.suggest-item .s-meta{font-size:11px;color:var(--color-text-secondary)}
+.result-banner{background:var(--color-background-secondary);border:0.5px solid #7F77DD;border-radius:var(--border-radius-md);padding:10px 14px;margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between}
+.result-banner .rb-info{font-size:13px;color:var(--color-text-primary)}
+.result-banner .rb-count{font-size:12px;color:var(--color-text-secondary)}
+.result-banner button{font-size:12px;color:#534AB7;background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:4px}
+.result-banner button:hover{background:var(--color-background-secondary)}
+.highlight{background:#EEEDFE;color:#3C3489;border-radius:2px;padding:0 2px}
+</style>
+
+<div class="app">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('agenda')"><i class="ti ti-calendar" aria-hidden="true"></i> Agenda</button>
+    <button class="tab" onclick="switchTab('financeiro')"><i class="ti ti-coin" aria-hidden="true"></i> Financeiro</button>
+  </div>
+
+  <div id="page-agenda" class="page active">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-plus" aria-hidden="true"></i> Novo agendamento</div>
+      <div class="fgap field-row">
+        <div class="field">
+          <label>Nome do cliente</label>
+          <input type="text" id="nome" placeholder="Ex: Maria Silva" autocomplete="off" oninput="handleNomeInput(this.value)" onblur="setTimeout(()=>hideSuggest(),200)">
+          <div class="suggest-box" id="suggest-box" style="display:none"></div>
+        </div>
+        <div class="field">
+          <label>Telefone</label>
+          <input type="tel" id="telefone" placeholder="(99) 99999-9999">
+        </div>
+      </div>
+      <div class="fgap field">
+        <label>Endereço</label>
+        <input type="text" id="endereco" placeholder="Rua, número, bairro, cidade">
+      </div>
+      <div class="fgap field-row">
+        <div class="field">
+          <label>Tipo de serviço</label>
+          <select id="tipo">
+            <option value="">Selecione</option>
+            <option>Sofá</option><option>Colchão</option><option>Poltrona</option>
+            <option>Cadeira</option><option>Automotivo</option><option>Outro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Quantidade</label>
+          <input type="number" id="qtd" min="1" value="1">
+        </div>
+      </div>
+      <div class="fgap field-row">
+        <div class="field">
+          <label>Data do serviço</label>
+          <input type="date" id="data">
+        </div>
+        <div class="field">
+          <label>Hora</label>
+          <input type="time" id="hora">
+        </div>
+      </div>
+      <div class="fgap field-row">
+        <div class="field">
+          <label>Valor (R$)</label>
+          <input type="number" id="valor" placeholder="0,00" min="0" step="0.01">
+        </div>
+        <div class="field">
+          <label>Pagamento</label>
+          <select id="pagamento">
+            <option value="">Selecione</option>
+            <option>PIX</option><option>Dinheiro</option><option>Cartão</option>
+            <option>Transferência</option><option>A combinar</option>
+          </select>
+        </div>
+      </div>
+      <div class="fgap field">
+        <label>Observações</label>
+        <textarea id="obs" placeholder="Detalhes extras..."></textarea>
+      </div>
+      <button class="btn-primary" onclick="addAgendamento()">
+        <i class="ti ti-calendar-plus" aria-hidden="true"></i> Adicionar agendamento
+      </button>
+    </div>
+
+    <div class="list-header">
+      <span style="font-size:13px;font-weight:500;color:var(--color-text-secondary)">
+        <i class="ti ti-list" aria-hidden="true"></i> <span id="total-ag">0</span> agendamentos
+      </span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <div class="search-wrap">
+          <i class="ti ti-search si" aria-hidden="true"></i>
+          <input type="text" id="busca-cliente" placeholder="Buscar cliente..." oninput="buscarCliente(this.value)">
+          <button class="clear-btn" id="clear-busca" onclick="limparBusca()" title="Limpar busca"><i class="ti ti-x" aria-hidden="true"></i></button>
+        </div>
+        <select onchange="filtrarStatus(this.value)" style="font-size:12px;padding:5px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)">
+          <option value="">Todos</option>
+          <option>Agendado</option><option>Concluído</option><option>Cancelado</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="result-banner" style="display:none"></div>
+    <div id="lista-agendamentos">
+      <div class="empty-state">
+        <i class="ti ti-calendar-off" aria-hidden="true"></i>
+        Nenhum agendamento ainda.<br>Adicione o primeiro acima.
+      </div>
+    </div>
+  </div>
+
+  <div id="page-financeiro" class="page">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label"><i class="ti ti-check" aria-hidden="true"></i> Recebido</div>
+        <div class="kpi-value" id="kpi-recebido">R$ 0</div>
+        <div class="kpi-sub" id="kpi-concluidos">0 serviços concluídos</div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-rec" style="background:#1D9E75;width:0%"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><i class="ti ti-clock" aria-hidden="true"></i> A receber</div>
+        <div class="kpi-value" id="kpi-areceber">R$ 0</div>
+        <div class="kpi-sub" id="kpi-agendados">0 agendamentos</div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-arec" style="background:#534AB7;width:0%"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><i class="ti ti-chart-bar" aria-hidden="true"></i> Ticket médio</div>
+        <div class="kpi-value" id="kpi-ticket">R$ 0</div>
+        <div class="kpi-sub">por serviço concluído</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><i class="ti ti-x" aria-hidden="true"></i> Cancelamentos</div>
+        <div class="kpi-value" id="kpi-cancelados" style="color:#A32D2D">0</div>
+        <div class="kpi-sub" id="kpi-taxa-cancel">Taxa: 0%</div>
+      </div>
+    </div>
+    <div class="section-label">Por tipo de serviço</div>
+    <div id="por-tipo-list"><div style="text-align:center;padding:1rem;font-size:13px;color:var(--color-text-secondary)">Nenhum serviço ainda</div></div>
+    <div class="section-label">Histórico</div>
+    <div id="historico-fin"><div style="text-align:center;padding:1rem;font-size:13px;color:var(--color-text-secondary)">Nenhum registro ainda</div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let agendamentos = [];
+let filtroStatus = "";
+let termoBusca = "";
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active',(i===0&&tab==='agenda')||(i===1&&tab==='financeiro'));
+  });
+  document.getElementById('page-agenda').classList.toggle('active',tab==='agenda');
+  document.getElementById('page-financeiro').classList.toggle('active',tab==='financeiro');
+  if(tab==='financeiro') atualizarFinanceiro();
+}
+
+function handleNomeInput(val) {
+  const box = document.getElementById('suggest-box');
+  if(!val || val.length < 2) { box.style.display='none'; return; }
+  const nomes = [...new Set(agendamentos.map(a=>a.nome))];
+  const matches = nomes.filter(n=>n.toLowerCase().includes(val.toLowerCase()));
+  if(!matches.length) { box.style.display='none'; return; }
+  box.style.display='block';
+  box.innerHTML = matches.slice(0,6).map(nome=>{
+    const ags = agendamentos.filter(a=>a.nome===nome);
+    const tel = ags[0]?.telefone||'';
+    const count = ags.length;
+    return `<div class="suggest-item" onmousedown="selecionarCliente('${nome.replace(/'/g,"\\'")}')">
+      <div class="s-name">${nome}</div>
+      <div class="s-meta">${tel?tel+' · ':''}${count} agendamento${count!==1?'s':''}</div>
+    </div>`;
+  }).join('');
+}
+
+function selecionarCliente(nome) {
+  const ag = agendamentos.find(a=>a.nome===nome);
+  document.getElementById('nome').value = nome;
+  if(ag) {
+    document.getElementById('telefone').value = ag.telefone||'';
+    document.getElementById('endereco').value = ag.endereco||'';
+  }
+  hideSuggest();
+}
+
+function hideSuggest() {
+  document.getElementById('suggest-box').style.display='none';
+}
+
+function buscarCliente(val) {
+  termoBusca = val.trim();
+  document.getElementById('clear-busca').classList.toggle('visible', termoBusca.length>0);
+  renderLista();
+}
+
+function limparBusca() {
+  document.getElementById('busca-cliente').value='';
+  termoBusca='';
+  document.getElementById('clear-busca').classList.remove('visible');
+  renderLista();
+}
+
+function filtrarStatus(val){ filtroStatus=val; renderLista(); }
+
+function addAgendamento() {
+  const nome = document.getElementById('nome').value.trim();
+  const telefone = document.getElementById('telefone').value.trim();
+  const endereco = document.getElementById('endereco').value.trim();
+  const tipo = document.getElementById('tipo').value;
+  const qtd = parseInt(document.getElementById('qtd').value)||1;
+  const data = document.getElementById('data').value;
+  const hora = document.getElementById('hora').value;
+  const valor = parseFloat(document.getElementById('valor').value)||0;
+  const pagamento = document.getElementById('pagamento').value;
+  const obs = document.getElementById('obs').value.trim();
+  if(!nome||!tipo||!data){ showToast('Preencha nome, tipo e data'); return; }
+  agendamentos.unshift({id:Date.now(),nome,telefone,endereco,tipo,qtd,data,hora,valor,pagamento,obs,status:'Agendado'});
+  ['nome','telefone','endereco','obs'].forEach(id=>document.getElementById(id).value='');
+  ['tipo','pagamento'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('data').value='';
+  document.getElementById('hora').value='';
+  document.getElementById('valor').value='';
+  document.getElementById('qtd').value=1;
+  hideSuggest();
+  renderLista();
+  showToast('Agendamento adicionado!');
+}
+
+function mudarStatus(id, novoStatus) {
+  const ag = agendamentos.find(a=>a.id===id);
+  if(ag){ ag.status=novoStatus; renderLista(); }
+}
+
+function highlight(text, term) {
+  if(!term) return text;
+  const re = new RegExp('('+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  return text.replace(re,'<span class="highlight">$1</span>');
+}
+
+function renderLista() {
+  document.getElementById('total-ag').textContent = agendamentos.length;
+  let lista = agendamentos;
+  if(filtroStatus) lista = lista.filter(a=>a.status===filtroStatus);
+  if(termoBusca) {
+    const t = termoBusca.toLowerCase();
+    lista = lista.filter(a=>
+      a.nome.toLowerCase().includes(t)||
+      a.telefone.toLowerCase().includes(t)||
+      a.endereco.toLowerCase().includes(t)
+    );
+  }
+
+  const banner = document.getElementById('result-banner');
+  if(termoBusca) {
+    const nomes = [...new Set(lista.map(a=>a.nome))];
+    banner.style.display='flex';
+    banner.innerHTML=`<div>
+      <div class="rb-info"><i class="ti ti-search" aria-hidden="true"></i> Resultado para "<strong>${termoBusca}</strong>"</div>
+      <div class="rb-count">${lista.length} agendamento${lista.length!==1?'s':''} · ${nomes.length} cliente${nomes.length!==1?'s':''}</div>
+    </div>
+    <button onclick="limparBusca()"><i class="ti ti-x" aria-hidden="true"></i> Limpar</button>`;
+  } else {
+    banner.style.display='none';
+  }
+
+  const el = document.getElementById('lista-agendamentos');
+  if(!lista.length){
+    el.innerHTML=`<div class="empty-state"><i class="ti ti-search-off" aria-hidden="true"></i>${termoBusca?'Nenhum cliente encontrado para "'+termoBusca+'"':'Nenhum agendamento ainda.'}</div>`;
+    return;
+  }
+
+  el.innerHTML = lista.map(a=>{
+    const badgeClass = a.status==='Concluído'?'badge-green':a.status==='Cancelado'?'badge-red':'badge-yellow';
+    const dataFmt = a.data?new Date(a.data+'T12:00').toLocaleDateString('pt-BR'):'-';
+    const valorFmt = a.valor?'R$ '+a.valor.toLocaleString('pt-BR',{minimumFractionDigits:2}):'-';
+    const nomeHl = highlight(a.nome, termoBusca);
+    const telHl  = highlight(a.telefone||'', termoBusca);
+    return `<div class="agend-item">
+      <div class="agend-item-top">
+        <span class="agend-name">${nomeHl}</span>
+        <select onchange="mudarStatus(${a.id},this.value)" style="font-size:11px;padding:2px 6px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);background:transparent;color:var(--color-text-secondary);cursor:pointer">
+          <option ${a.status==='Agendado'?'selected':''}>Agendado</option>
+          <option ${a.status==='Concluído'?'selected':''}>Concluído</option>
+          <option ${a.status==='Cancelado'?'selected':''}>Cancelado</option>
+        </select>
+      </div>
+      <div class="agend-meta">
+        <span><i class="ti ti-armchair" aria-hidden="true"></i>${a.tipo} × ${a.qtd}</span>
+        <span><i class="ti ti-calendar" aria-hidden="true"></i>${dataFmt}${a.hora?' '+a.hora:''}</span>
+        <span><i class="ti ti-coin" aria-hidden="true"></i>${valorFmt}</span>
+        ${a.telefone?`<span><i class="ti ti-phone" aria-hidden="true"></i>${telHl}</span>`:''}
+      </div>
+      ${a.obs?`<div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px;font-style:italic">${a.obs}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function atualizarFinanceiro() {
+  const concluidos=agendamentos.filter(a=>a.status==='Concluído');
+  const agendados=agendamentos.filter(a=>a.status==='Agendado');
+  const cancelados=agendamentos.filter(a=>a.status==='Cancelado');
+  const totalRec=concluidos.reduce((s,a)=>s+a.valor,0);
+  const totalArec=agendados.reduce((s,a)=>s+a.valor,0);
+  const total=totalRec+totalArec;
+  const ticket=concluidos.length?totalRec/concluidos.length:0;
+  const taxa=agendamentos.length?Math.round(cancelados.length/agendamentos.length*100):0;
+  document.getElementById('kpi-recebido').textContent='R$ '+totalRec.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('kpi-areceber').textContent='R$ '+totalArec.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('kpi-ticket').textContent='R$ '+ticket.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('kpi-concluidos').textContent=concluidos.length+' serviços concluídos';
+  document.getElementById('kpi-agendados').textContent=agendados.length+' agendamentos';
+  document.getElementById('kpi-cancelados').textContent=cancelados.length;
+  document.getElementById('kpi-taxa-cancel').textContent='Taxa: '+taxa+'%';
+  document.getElementById('prog-rec').style.width=total?Math.round(totalRec/total*100)+'%':'0%';
+  document.getElementById('prog-arec').style.width=total?Math.round(totalArec/total*100)+'%':'0%';
+  const tipos={};
+  concluidos.forEach(a=>{tipos[a.tipo]=(tipos[a.tipo]||0)+a.valor;});
+  const tipoEl=document.getElementById('por-tipo-list');
+  if(!Object.keys(tipos).length){tipoEl.innerHTML='<div style="text-align:center;padding:1rem;font-size:13px;color:var(--color-text-secondary)">Nenhum serviço concluído</div>';}
+  else{
+    const maxV=Math.max(...Object.values(tipos));
+    tipoEl.innerHTML=Object.entries(tipos).sort((a,b)=>b[1]-a[1]).map(([tipo,val])=>`
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+          <span style="color:var(--color-text-primary)">${tipo}</span>
+          <span style="font-weight:500;color:var(--color-text-primary)">R$ ${val.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="background:#534AB7;width:${Math.round(val/maxV*100)}%"></div></div>
+      </div>`).join('');
+  }
+  const histEl=document.getElementById('historico-fin');
+  if(!agendamentos.length){histEl.innerHTML='<div style="text-align:center;padding:1rem;font-size:13px;color:var(--color-text-secondary)">Nenhum registro ainda</div>';}
+  else{histEl.innerHTML=agendamentos.map(a=>{
+    const bc=a.status==='Concluído'?'badge-green':a.status==='Cancelado'?'badge-red':'badge-yellow';
+    const df=a.data?new Date(a.data+'T12:00').toLocaleDateString('pt-BR'):'-';
+    return`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">${a.nome}</div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">${a.tipo} · ${df}</div></div>
+      <div style="text-align:right"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">R$ ${a.valor.toLocaleString('pt-BR',{minimumFractionDigits:2})}</div>
+      <span class="badge ${bc}">${a.status}</span></div>
+    </div>`;}).join('');}
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+</script>
